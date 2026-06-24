@@ -1,10 +1,28 @@
+import os
+from urllib.parse import quote_plus
+from dotenv import load_dotenv
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, declarative_base
+from sqlalchemy.orm import declarative_base,sessionmaker
+load_dotenv(encoding="utf-8-sig")
 
-CONEXAO_POSTGRES = "postgresql://postgres:senhap0stgr&@localhost:5432/meu_sistema_pedidos"
+USER = os.getenv("POSTGRES_USER")
+PASSWORD = os.getenv("POSTGRES_PASSWORD")
+HOST = os.getenv("DB_HOST")
+PORT = os.getenv("DB_PORT")
+NAME = os.getenv("POSTGRES_DB")
 
-engine = create_engine(CONEXAO_POSTGRES)
-base = declarative_base()
+senha_segura = quote_plus(PASSWORD)
+DATABASE_URL = f"postgresql+psycopg2://{USER}:{senha_segura}@{HOST}:{PORT}/{NAME}"
 
-Session = sessionmaker(bind=engine)
-session = Session()
+engine = create_engine(DATABASE_URL)
+SessionLocal = sessionmaker(autocommit=False,autoflush=False,bind=engine)
+Base = declarative_base()
+
+
+def get_db():
+    db = SessionLocal()
+
+    try:
+        yield db
+    finally:
+        db.close()
